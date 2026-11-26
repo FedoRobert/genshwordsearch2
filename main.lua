@@ -224,9 +224,9 @@ local function registerCellCursor(button, i, j)
     end)
 end
 
-function OnStart()
+function CreateBoard(size)
 
-    CONFIG.GRID_SIZE = 11
+    CONFIG.GRID_SIZE = size
     CONFIG.START_X = (-1) * math.floor(CONFIG.GRID_SIZE/2) * CONFIG.SPACING
     CONFIG.START_Y = (-1) * CONFIG.START_X
     local grid, placements  = WordGridSpawner.GenerateGrid(CONFIG.GRID_SIZE)
@@ -248,6 +248,7 @@ function OnStart()
             setCellVisual(button, CONFIG.COLOR_NORMAL)
 
             state.cells[i][j] = {
+                root = button,
                 button = button:GetChild("main"),
                 i = i,
                 j = j,
@@ -263,4 +264,27 @@ function OnStart()
     if device ~= Enum.Device.KeyboardAndMouse and device ~= Enum.Device.Mobile then
         game.SetControllerFocus(state.cells[1][1].parent:GetChild("cursor"))
     end
+end
+
+function DestroyBoard()
+    for _, row in pairs(state.cells or {}) do
+        if type(row) == "table" then
+            for _, cell in pairs(row) do
+                if type(cell) == "table" then
+                    local target = cell.root or cell.button
+                    if target then game.DestroyClientUIControl(target) end
+                end
+            end
+        end
+    end
+
+    state.grid = nil
+    state.placements = {}
+    state.cells = {}
+    state.selected = {}
+    state.selectedSet = {}
+    state.matchedWords = {}
+    state.dirI = nil
+    state.dirJ = nil
+    CONFIG.GRID_SIZE = -1
 end
