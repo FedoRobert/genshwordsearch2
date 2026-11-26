@@ -202,13 +202,11 @@ function WordGridSpawner.GenerateGrid(gridSize, wordDb, wordCount, fillEmptyWith
         end
 
         if allPlaced then
-            if fillEmptyWithRandomLetters then
-                for r = 1, gridSize do
-                    for c = 1, gridSize do
-                        if grid[r][c] == nil then
-                            local idx = math.random(#ALPHABET)
-                            grid[r][c] = ALPHABET:sub(idx, idx)
-                        end
+            for r = 1, gridSize do
+                for c = 1, gridSize do
+                    if grid[r][c] == nil then
+                        local idx = math.random(#ALPHABET)
+                        grid[r][c] = ALPHABET:sub(idx, idx)
                     end
                 end
             end

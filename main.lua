@@ -1,13 +1,8 @@
 local WordGridSpawner = require("WordGridSpawner")
-local GLOBALS = require("globals")
-
-local cursor
-local screen_size_x = GLOBALS.screen_size_x
-local screen_size_y = GLOBALS.screen_size_y
 
 local CONFIG = {
-    START_X = -314,
-    START_Y = 315,
+    START_X = 0,
+    START_Y = 0,
     SPACING = 63,
     CELL_PREFAB_ID = 1073741870,
     GRID_SIZE = -1,
@@ -41,8 +36,12 @@ end
 local function clearCurrentSelection()
     for _, pos in ipairs(state.selected) do
         local cell = state.cells[pos.i][pos.j]
-        if cell and not cell.matched then
-            setCellVisual(cell, CONFIG.COLOR_NORMAL)
+        if cell then
+            if cell.matched then
+                setCellVisual(cell, CONFIG.COLOR_MATCHED)
+            else
+                setCellVisual(cell, CONFIG.COLOR_NORMAL)
+            end
         end
     end
     state.dirI = nil
@@ -51,9 +50,10 @@ local function clearCurrentSelection()
     state.selectedSet = {}
 end
 
+
 local function checkSelectedWord()
     if #state.selected == 0 then
-        return
+        return false
     end
 
     local chars = {}
@@ -61,9 +61,13 @@ local function checkSelectedWord()
         chars[idx] = state.cells[pos.i][pos.j].letter
     end
     local candidateWord = table.concat(chars)
+    local reversedWord = string.reverse(candidateWord)
 
     for _, p in ipairs(state.placements) do
-        if p.placed ~= false and p.word == candidateWord and not state.matchedWords[p.word] then
+        if p.placed ~= false
+            and (p.word == candidateWord or p.word == reversedWord)
+        then
+            local isNewMatch = not state.matchedWords[p.word]
             state.matchedWords[p.word] = true
 
             for _, pos in ipairs(state.selected) do
@@ -72,9 +76,15 @@ local function checkSelectedWord()
                 setCellVisual(cell, CONFIG.COLOR_MATCHED)
             end
 
+            state.dirI = nil
+            state.dirJ = nil
             state.selected = {}
             state.selectedSet = {}
-            -- TODO: Trigger score / word-found UI update here
+
+            if isNewMatch then
+                -- TODO: Trigger score / word-found UI update here
+            end
+
             return true
         end
     end
@@ -82,35 +92,75 @@ local function checkSelectedWord()
     return false
 end
 
-local function checkSelectedWord()
-    if #state.selected == 0 then
+local function tryExtendSelection(i, j)
+    if state.selectedSet[cellKey(i, j)] then
+        return "already_selected"
+    end
+
+    local count = #state.selected
+    if count == 0 then
+        return "append"
+    end
+
+    if count == 1 then
+        local first = state.selected[1]
+        local stepI = i - first.i
+        local stepJ = j - first.j
+
+        if math.abs(stepI) > 1 or math.abs(stepJ) > 1 or (stepI == 0 and stepJ == 0) then
+            return nil
+        end
+
+        state.dirI = stepI
+        state.dirJ = stepJ
+        return "append"
+    end
+
+    local first = state.selected[1]
+    local last = state.selected[count]
+
+    if i - last.i == state.dirI and j - last.j == state.dirJ then
+        return "append"
+    end
+
+    if first.i - i == state.dirI and first.j - j == state.dirJ then
+        return "prepend"
+    end
+
+    return nil
+end
+
+local function onCellSelected(i, j)
+    local cell = state.cells[i] and state.cells[i][j]
+    if not cell then
         return
     end
 
-    local chars = {}
-    for idx, pos in ipairs(state.selected) do
-        chars[idx] = state.cells[pos.i][pos.j].letter
+    local mode = tryExtendSelection(i, j)
+    if mode == "already_selected" then
+        return
     end
-    local candidateWord = table.concat(chars)
 
-    for _, p in ipairs(state.placements) do
-        if p.placed ~= false and p.word == candidateWord and not state.matchedWords[p.word] then
-            state.matchedWords[p.word] = true
-
-            for _, pos in ipairs(state.selected) do
-                local cell = state.cells[pos.i][pos.j]
-                cell.matched = true
-                setCellVisual(cell, CONFIG.COLOR_MATCHED)
-            end
-
-            state.selected = {}
-            state.selectedSet = {}
-            -- TODO: Trigger score / word-found UI update here
-            return true
+    if not mode then
+        clearCurrentSelection()
+        mode = tryExtendSelection(i, j)
+        if not mode or mode == "already_selected" then
+            return
         end
     end
 
-    return false
+    local entry = { i = i, j = j }
+    if mode == "prepend" then
+        table.insert(state.selected, 1, entry)
+    else
+        table.insert(state.selected, entry)
+    end
+
+    state.selectedSet[cellKey(i, j)] = true
+
+    setCellVisual(cell, CONFIG.COLOR_SELECTED)
+
+    checkSelectedWord()
 end
 
 
@@ -147,7 +197,7 @@ local function isValidNextCell(i, j)
     return stepI == state.dirI and stepJ == state.dirJ
 end
 
-local function onCellSelected(i, j)
+--[[local function onCellSelected(i, j)
     local cell = state.cells[i] and state.cells[i][j]
     if not cell then
         return
@@ -166,25 +216,23 @@ local function onCellSelected(i, j)
     end
 
     checkSelectedWord()
-end
+end]]
 
 local function registerCellCursor(button, i, j)
     button:AddCursorEventListener(Enum.CursorEventType.CursorClick, function(eventData)
-        onCellSelected(i,j)
+        onCellSelected(i, j)
     end)
 end
 
 function OnStart()
 
-
-    cursor = game.InstantiateClientUIControl(1073741898, script.object.parent)
-    script:EnableUpdate(true)
-
-    local grid, placements  = WordGridSpawner.GenerateGrid(11)
+    CONFIG.GRID_SIZE = 11
+    CONFIG.START_X = (-1) * math.floor(CONFIG.GRID_SIZE/2) * CONFIG.SPACING
+    CONFIG.START_Y = (-1) * CONFIG.START_X
+    local grid, placements  = WordGridSpawner.GenerateGrid(CONFIG.GRID_SIZE)
     state.grid = grid
     state.placements = placements
     state.cells = {}
-    CONFIG.GRID_SIZE = 11
 
     for i = 1, CONFIG.GRID_SIZE do
         state.cells[i] = {}
@@ -211,10 +259,8 @@ function OnStart()
         end
     end
 
-end
-
-
-function OnUpdate()
-    local x, y = game.GetCursorUIPos()
-    cursor:SetAnchoredPosition(x - screen_size_x/2 , y - screen_size_y/2)
+    local device = game.GetDevice()
+    if device ~= Enum.Device.KeyboardAndMouse and device ~= Enum.Device.Mobile then
+        game.SetControllerFocus(state.cells[1][1].parent:GetChild("cursor"))
+    end
 end
