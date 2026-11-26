@@ -163,96 +163,70 @@ local function onCellSelected(i, j)
     checkSelectedWord()
 end
 
-
--- Helper to normalize a step delta to {-1, 0, 1}
-local function sign(n)
-    if n > 0 then return 1 elseif n < 0 then return -1 else return 0 end
-end
-
-local function isValidNextCell(i, j)
-    if state.selectedSet[cellKey(i, j)] then
-        return false
-    end
-
-    local count = #state.selected
-
-    if count == 0 then
-        return true
-    end
-
-    local prev = state.selected[count]
-    local stepI = i - prev.i
-    local stepJ = j - prev.j
-
-    if math.abs(stepI) > 1 or math.abs(stepJ) > 1 or (stepI == 0 and stepJ == 0) then
-        return false
-    end
-
-    if count == 1 then
-        state.dirI = stepI
-        state.dirJ = stepJ
-        return true
-    end
-
-    return stepI == state.dirI and stepJ == state.dirJ
-end
-
---[[local function onCellSelected(i, j)
-    local cell = state.cells[i] and state.cells[i][j]
-    if not cell then
-        return
-    end
-
-    if not isValidNextCell(i, j) then
-        clearCurrentSelection()
-        return
-    end
-
-    table.insert(state.selected, { i = i, j = j })
-    state.selectedSet[cellKey(i, j)] = true
-
-    if not cell.matched then
-        setCellVisual(cell, CONFIG.COLOR_SELECTED)
-    end
-
-    checkSelectedWord()
-end]]
-
 local function registerCellCursor(button, i, j)
     button:AddCursorEventListener(Enum.CursorEventType.CursorClick, function(eventData)
         onCellSelected(i, j)
     end)
 end
 
-function CreateBoard(size)
+function GenerateBoard()
+    if CONFIG.GRID_SIZE <= 0 or not state.cells[1] or not state.cells[1][1] then
+        return
+    end
 
-    CONFIG.GRID_SIZE = size
-    CONFIG.START_X = (-1) * math.floor(CONFIG.GRID_SIZE/2) * CONFIG.SPACING
-    CONFIG.START_Y = (-1) * CONFIG.START_X
-    local grid, placements  = WordGridSpawner.GenerateGrid(CONFIG.GRID_SIZE)
+    local grid, placements = WordGridSpawner.GenerateGrid(CONFIG.GRID_SIZE)
     state.grid = grid
     state.placements = placements
+    state.selected = {}
+    state.selectedSet = {}
+    state.matchedWords = {}
+    state.dirI = nil
+    state.dirJ = nil
+
+    for i = 1, CONFIG.GRID_SIZE do
+        for j = 1, CONFIG.GRID_SIZE do
+            local cell = state.cells[i][j]
+            local letter = (grid and grid[i] and grid[i][j]) or ""
+
+            cell.letter = letter
+            cell.matched = false
+
+            if cell.root then
+                local letterChild = cell.root:GetChild("letter")
+                if letterChild then
+                    letterChild.text = letter
+                end
+            end
+
+            setCellVisual(cell.button, CONFIG.COLOR_NORMAL)
+        end
+    end
+end
+
+function CreateBoard(size)
+    DestroyBoard()
+
+    CONFIG.GRID_SIZE = size
+    CONFIG.START_X = (-1) * math.floor(CONFIG.GRID_SIZE / 2) * CONFIG.SPACING
+    CONFIG.START_Y = (-1) * CONFIG.START_X
     state.cells = {}
 
     for i = 1, CONFIG.GRID_SIZE do
         state.cells[i] = {}
         for j = 1, CONFIG.GRID_SIZE do
             local button = game.InstantiateClientUIControl(CONFIG.CELL_PREFAB_ID, script.object)
-            local letter = grid[i][j] or ""
 
             button:SetAnchoredPosition(
                 CONFIG.START_X + (i - 1) * CONFIG.SPACING,
                 CONFIG.START_Y - (j - 1) * CONFIG.SPACING
             )
-            button:GetChild("letter").text = letter
-            setCellVisual(button, CONFIG.COLOR_NORMAL)
 
             state.cells[i][j] = {
                 root = button,
                 button = button:GetChild("main"),
                 i = i,
                 j = j,
-                letter = letter,
+                letter = "",
                 matched = false,
             }
 
@@ -260,10 +234,17 @@ function CreateBoard(size)
         end
     end
 
+    GenerateBoard()
+
     local device = game.GetDevice()
     if device ~= Enum.Device.KeyboardAndMouse and device ~= Enum.Device.Mobile then
-        game.SetControllerFocus(state.cells[1][1].parent:GetChild("cursor"))
+        local firstRoot = state.cells[1][1].root
+        if firstRoot then
+            game.SetControllerFocus(firstRoot:GetChild("cursor"))
+        end
     end
+
+    script.object:SetVisible(true)
 end
 
 function DestroyBoard()
@@ -287,4 +268,6 @@ function DestroyBoard()
     state.dirI = nil
     state.dirJ = nil
     CONFIG.GRID_SIZE = -1
+
+    script.object:SetVisible(false)
 end
