@@ -1,0 +1,4 @@
+local globals = {}
+
+
+return globals

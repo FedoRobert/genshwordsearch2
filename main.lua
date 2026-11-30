@@ -1,4 +1,7 @@
 local WordGridSpawner = require("WordGridSpawner")
+local globals = require("globals")
+
+globals.main = script
 
 local CONFIG = {
     START_X = 0,
