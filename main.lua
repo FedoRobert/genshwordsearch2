@@ -3,6 +3,15 @@ local globals = require("globals")
 
 globals.main = script
 
+local temp = script.object:GetChild("words_list")
+if temp ~= nil then
+    globals.words_list = {}
+    for i=1, 5 do
+        globals.words_list[i] = temp:GetChild("word_" .. i)
+    end
+end
+
+
 local CONFIG = {
     START_X = 0,
     START_Y = 0,

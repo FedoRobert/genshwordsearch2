@@ -202,6 +202,10 @@ function WordGridSpawner.GenerateGrid(gridSize, wordDb, wordCount, fillEmptyWith
         end
 
         if allPlaced then
+            for i = 1, #placements do
+                globals.words_list[i].text = placements[i].word
+            end
+
             for r = 1, gridSize do
                 for c = 1, gridSize do
                     if grid[r][c] == nil then
