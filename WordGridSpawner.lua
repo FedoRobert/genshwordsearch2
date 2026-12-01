@@ -1,4 +1,5 @@
 ---@diagnostic disable: need-check-nil
+local globals = require("globals")
 local WordGridSpawner = {}
 
 local LANGUAGE_MODULES = {
@@ -18,10 +19,6 @@ local LANGUAGE_MODULES = {
     [Enum.LanguageType.LanguageTur] = "db/db_turkish",
     [Enum.LanguageType.LanguageVie] = "db/db_vietnamese",
 }
-
-local db_language = require(LANGUAGE_MODULES[game.GetLanguageType()])
-local DEFAULT_WORD_DB = db_language.WORD_DB
-local ALPHABET = db_language.ALPHABET
 
 local DIRECTIONS = {
     { dr = 0,  dc = 1  }, -- Right
@@ -180,6 +177,9 @@ end
 
 -- Generates an N x N grid with `wordCount` (default 5) guaranteed placed words.
 function WordGridSpawner.GenerateGrid(gridSize, wordDb, wordCount, fillEmptyWithRandomLetters)
+    local db_language = require(LANGUAGE_MODULES[globals.language])
+    local DEFAULT_WORD_DB = db_language.WORD_DB
+    local ALPHABET = db_language.ALPHABET
     wordDb = wordDb or DEFAULT_WORD_DB
     wordCount = wordCount or 5
     local maxBoardAttempts = 2100000000

@@ -206,10 +206,10 @@ function GenerateBoard()
     end
 end
 
-function CreateBoard(size)
+function CreateBoard()
     DestroyBoard()
 
-    CONFIG.GRID_SIZE = size
+    CONFIG.GRID_SIZE = globals.board_size
     CONFIG.START_X = (-1) * math.floor(CONFIG.GRID_SIZE / 2) * CONFIG.SPACING
     CONFIG.START_Y = (-1) * CONFIG.START_X
     state.cells = {}

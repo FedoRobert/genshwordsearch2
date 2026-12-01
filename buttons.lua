@@ -1,10 +1,25 @@
 local globals = require("globals")
 
+local function StartGame(language_enum)
+    script.object.parent:SetVisible(false)
+    script.object.parent.parent:GetChild("board"):SetVisible(true)
+    globals.language = language_enum
+    globals.main:CreateBoard()
+end
+
 local functions = {
     ["main_play"] = function()
         script.object.parent:SetVisible(false)
-        script.object.parent.parent:GetChild("BOARD_SIZE"):SetVisible(true) 
-    end
+        script.object.parent.parent:GetChild("BOARD_SIZE"):SetVisible(true)
+    end,
+    ["11x11"] = function()
+        script.object.parent:SetVisible(false)
+        script.object.parent.parent:GetChild("LANGUAGE"):SetVisible(true)
+        globals.board_size = 11
+    end,
+    ["english"] = function()
+        StartGame(Enum.LanguageType.LanguageEng)
+    end,
 }
 
 local function InTween()
