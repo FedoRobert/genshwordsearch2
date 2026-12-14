@@ -203,6 +203,7 @@ function WordGridSpawner.GenerateGrid(gridSize, wordDb, wordCount, fillEmptyWith
 
         if allPlaced then
             for i = 1, #placements do
+                globals.words_list[i].fontColor = Color(255,255,255,255)
                 globals.words_list[i].text = placements[i].word
             end
 

@@ -12,10 +12,27 @@ local functions = {
         script.object.parent:SetVisible(false)
         script.object.parent.parent:GetChild("BOARD_SIZE"):SetVisible(true)
     end,
+    ["main_menu"] = function()
+        script.object.parent:SetVisible(false)
+        script.object.parent.parent:GetChild("MAIN_MENU"):SetVisible(true)
+    end,
+    ["skip"] = function()   
+        StartGame(globals.language)
+    end,
     ["11x11"] = function()
         script.object.parent:SetVisible(false)
         script.object.parent.parent:GetChild("LANGUAGE"):SetVisible(true)
         globals.board_size = 11
+    end,
+    ["9x9"] = function()
+        script.object.parent:SetVisible(false)
+        script.object.parent.parent:GetChild("LANGUAGE"):SetVisible(true)
+        globals.board_size = 9
+    end,
+    ["7x7"] = function()
+        script.object.parent:SetVisible(false)
+        script.object.parent.parent:GetChild("LANGUAGE"):SetVisible(true)
+        globals.board_size = 7
     end,
     ["english"] = function()
         StartGame(Enum.LanguageType.LanguageEng)
@@ -44,6 +61,7 @@ local function OutTween()
         local tween = game.Tween(globals.loading_bg, {imageColor = target}, 0.5)
         tween:SetOnComplete(function()
             globals.loading:SetVisible(false)
+            globals.can_click = true
         end)
         tween:Play()
     end)
@@ -56,6 +74,8 @@ local function triggerClick(button_name)
 end
 
 local function loading_tween(button_name)
+    if globals.can_click == false then return end
+    globals.can_click = false
     local func = functions[button_name]
     if func == nil then return end
 

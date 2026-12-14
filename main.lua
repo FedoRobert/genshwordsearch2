@@ -31,6 +31,7 @@ local state = {
     selected = {},
     selectedSet = {},
     matchedWords = {},
+    roundComplete = false,
  }
 
 local function cellKey(i, j)
@@ -62,6 +63,48 @@ local function clearCurrentSelection()
     state.selectedSet = {}
 end
 
+local function countMatchedWords()
+    local count = 0
+    for word, isMatched in pairs(state.matchedWords) do
+        if isMatched then
+            count = count + 1
+        end
+    end
+    return count
+end
+
+local function getTotalPlacedWords()
+    local total = 0
+    for _, p in ipairs(state.placements or {}) do
+        if p.placed ~= false and p.word then
+            total = total + 1
+        end
+    end
+    return total
+end
+
+local function onAllWordsFound()
+    if state.roundComplete then
+        return
+    end
+    state.roundComplete = true
+
+    -- TODO: 
+    print("All words found!")
+end
+
+local function markWordLabelAsFound(word)
+    if not globals.words_list then
+        return
+    end
+
+    for _, wordLabel in ipairs(globals.words_list) do
+        if wordLabel and wordLabel.text == word then
+            wordLabel.fontColor = Color(38, 241, 48, 255)
+            break
+        end
+    end
+end
 
 local function checkSelectedWord()
     if #state.selected == 0 then
@@ -94,7 +137,10 @@ local function checkSelectedWord()
             state.selectedSet = {}
 
             if isNewMatch then
-                -- TODO: Trigger score / word-found UI update here
+                markWordLabelAsFound(p.word)
+                if getTotalPlacedWords() > 0 and countMatchedWords() >= getTotalPlacedWords() then
+                    onAllWordsFound()
+                end
             end
 
             return true
