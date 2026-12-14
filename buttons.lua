@@ -16,7 +16,10 @@ local functions = {
         script.object.parent:SetVisible(false)
         script.object.parent.parent:GetChild("MAIN_MENU"):SetVisible(true)
     end,
-    ["skip"] = function()   
+    ["skip"] = function()
+        StartGame(globals.language)
+    end,
+    ["continue"] = function()
         StartGame(globals.language)
     end,
     ["11x11"] = function()

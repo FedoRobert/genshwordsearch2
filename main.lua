@@ -90,7 +90,18 @@ local function onAllWordsFound()
     state.roundComplete = true
 
     -- TODO: 
-    print("All words found!")
+    globals.save:SolvedBoard(globals.board_size)
+    local res = script.object:GetChild("result")
+    if res ~= nil then
+        local str = "solved_" .. globals.board_size
+        res:GetChild("board_size").text = tostring(globals.board_size)
+        res:GetChild("boards_solved").text = tostring(globals[str])
+        res:SetVisible(true)
+    end
+    
+    script.object:GetChild("continue"):SetVisible(true)
+    script.object:GetChild("words_list"):SetVisible(false)
+
 end
 
 local function markWordLabelAsFound(word)
