@@ -177,6 +177,7 @@ end
 
 -- Generates an N x N grid with `wordCount` (default 5) guaranteed placed words.
 function WordGridSpawner.GenerateGrid(gridSize, wordDb, wordCount, fillEmptyWithRandomLetters)
+    globals.main:SetStageRound(false)
     local db_language = require(LANGUAGE_MODULES[globals.language])
     local DEFAULT_WORD_DB = db_language.WORD_DB
     local ALPHABET = db_language.ALPHABET

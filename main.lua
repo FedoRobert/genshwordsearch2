@@ -38,6 +38,10 @@ local function cellKey(i, j)
     return tostring(i) .. "_" .. tostring(j)
 end
 
+function SetStageRound(bool)
+    state.roundComplete = bool
+end
+
 local function setCellVisual(cell, color)
     if not cell or not cell.button then
         return
@@ -243,6 +247,7 @@ function GenerateBoard()
         return
     end
 
+    CONFIG.COLOR_NORMAL = globals.theme_boards[globals.themeInt]
     local grid, placements = WordGridSpawner.GenerateGrid(CONFIG.GRID_SIZE)
     state.grid = grid
     state.placements = placements
@@ -266,8 +271,8 @@ function GenerateBoard()
                     letterChild.text = letter
                 end
             end
-
-            setCellVisual(cell.button, CONFIG.COLOR_NORMAL)
+            setCellVisual(cell, CONFIG.COLOR_NORMAL)
+            cell.root:GetChild("ImageControl").imageColor = globals.theme_button_outlines[globals.themeInt]
         end
     end
 end

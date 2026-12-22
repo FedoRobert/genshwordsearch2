@@ -12,6 +12,17 @@ local functions = {
         script.object.parent:SetVisible(false)
         script.object.parent.parent:GetChild("BOARD_SIZE"):SetVisible(true)
     end,
+    ["main_settings"] = function()
+        script.object.parent:SetVisible(false)
+        script.object.parent.parent:GetChild("THEMES"):SetVisible(true)
+    end,
+    ["themes_back"] = function()
+        script.object.parent:SetVisible(false)
+        script.object.parent.parent:GetChild("MAIN_MENU"):SetVisible(true)
+    end,
+    ["main_exit"] = function()
+        game.ServerSignal("end_game"):SendSignal()
+    end,
     ["main_menu"] = function()
         script.object.parent:SetVisible(false)
         script.object.parent.parent:GetChild("MAIN_MENU"):SetVisible(true)
@@ -20,6 +31,8 @@ local functions = {
         StartGame(globals.language)
     end,
     ["continue"] = function()
+        script.object.parent:GetChild("continue"):SetVisible(false)
+        script.object.parent:GetChild("words_list"):SetVisible(true)
         StartGame(globals.language)
     end,
     ["11x11"] = function()
@@ -39,6 +52,27 @@ local functions = {
     end,
     ["english"] = function()
         StartGame(Enum.LanguageType.LanguageEng)
+    end,
+    ["theme_1"] = function()
+        globals.theme_script:ChangeTheme(1)
+    end,
+    ["theme_2"] = function()
+        globals.theme_script:ChangeTheme(2)
+    end,
+    ["theme_3"] = function()
+        globals.theme_script:ChangeTheme(3)
+    end,
+    ["theme_4"] = function()
+        globals.theme_script:ChangeTheme(4)
+    end,
+    ["theme_5"] = function()
+        globals.theme_script:ChangeTheme(5)
+    end,
+    ["theme_6"] = function()
+        globals.theme_script:ChangeTheme(6)
+    end,
+    ["theme_7"] = function()
+        globals.theme_script:ChangeTheme(7)
     end,
 }
 
