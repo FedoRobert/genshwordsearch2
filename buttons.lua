@@ -15,10 +15,13 @@ local functions = {
     ["main_settings"] = function()
         script.object.parent:SetVisible(false)
         script.object.parent.parent:GetChild("THEMES"):SetVisible(true)
+        game.ServerSignal("box_query"):SendSignal()
     end,
     ["themes_back"] = function()
         script.object.parent:SetVisible(false)
         script.object.parent.parent:GetChild("MAIN_MENU"):SetVisible(true)
+        globals.theme_check = true
+        game.ServerSignal("box_query"):SendSignal()
     end,
     ["main_exit"] = function()
         game.ServerSignal("end_game"):SendSignal()

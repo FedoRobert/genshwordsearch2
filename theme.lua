@@ -121,4 +121,32 @@ end
 
 function OnInit()
     globals.theme_script = script
+
+    ---@class box_query
+    ---@field [1] boolean
+    ---@field [2] boolean
+    ---@field [3] boolean
+    ---@field [4] boolean
+    ---@field [5] boolean
+    ---@field [6] boolean
+
+    script:RegisterServerSignalHandler("box_query", function(signalName, signalParams)
+        globals.theme_booleans = {true, signalParams[1], signalParams[2], signalParams[3],
+                                        signalParams[4], signalParams[5], signalParams[6]};
+
+        local themes = script.object:GetChild("THEMES")
+        if themes == nil then return end
+        if signalParams[1] then themes:GetChild("theme_2_text").text = "Owned" end
+        if signalParams[2] then themes:GetChild("theme_3_text").text = "Owned" end
+        if signalParams[3] then themes:GetChild("theme_4_text").text = "Owned" end
+        if signalParams[4] then themes:GetChild("theme_5_text").text = "Owned" end
+        if signalParams[5] then themes:GetChild("theme_6_text").text = "Owned" end
+        if signalParams[6] then themes:GetChild("theme_7_text").text = "Owned" end
+
+        themes:GetChild("theme_" .. globals.themeInt .. "_text").text = "<color=#5afc44>Current</color>"
+
+        if not globals.theme_booleans[globals.themeInt] then
+            ChangeTheme(globals.old_themeInt)
+        end
+    end)
 end

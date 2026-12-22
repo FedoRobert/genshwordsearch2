@@ -12,4 +12,6 @@ globals.themeInt = 0
 -- TODO: theme pricing
 -- TODO: Delayed EXIT button
 -- TODO: return board to result
+-- TODO: Backgrounds ZOOM
+-- TODO: Back buttons everywhere
 return globals
