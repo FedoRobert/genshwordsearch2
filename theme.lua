@@ -40,6 +40,16 @@ globals.theme_button_outlines = {
     [7] = Color(57,0,150,255),
 }
 
+globals.theme_title2 = {
+    [1] = Color(135,255,144,255),
+    [2] = Color(216,205,255,255),
+    [3] = Color(39,77,94,255),
+    [4] = Color(255,207,173,255),
+    [5] = Color(138,72,168,255),
+    [6] = Color(86,190,180,255),
+    [7] = Color(176,180,255,255),
+}
+
 local button_paths = {
     { "board", "main_menu" },
     { "board", "continue" },
@@ -106,7 +116,12 @@ local function changeButtons()
 end
 
 function ChangeTheme(theme_id)
+    local int = globals.themeInt
     globals.themeInt = theme_id
+    game.ServerSignal("box_query"):SendSignal()
+    game.Tween(script.object, {}, 1):SetOnComplete(function()
+        if globals.theme_booleans[theme_id] == true then globals.old_themeInt = theme_id end
+        end):Play()
     game.DestroyClientUIControl(script.object:GetChild("bg"))
     local temp = game.InstantiateClientUIControl(theme_bgs[globals.themeInt], script.object)
     temp.name = "bg"
@@ -114,6 +129,7 @@ function ChangeTheme(theme_id)
 
     script.object:GetChild("board"):GetChild("main_board"):GetChild("board").imageColor = globals.theme_boards[globals.themeInt]
     script.object:GetChild("board"):GetChild("words_list"):GetChild("board").imageColor = globals.theme_boards[globals.themeInt]
+    script.object:GetChild("MAIN_MENU"):GetChild("title"):GetChild("2").fontColor = globals.theme_title2[globals.themeInt]
 
     changeButtons()
 
@@ -133,20 +149,40 @@ function OnInit()
     script:RegisterServerSignalHandler("box_query", function(signalName, signalParams)
         globals.theme_booleans = {true, signalParams[1], signalParams[2], signalParams[3],
                                         signalParams[4], signalParams[5], signalParams[6]};
-
         local themes = script.object:GetChild("THEMES")
-        if themes == nil then return end
-        if signalParams[1] then themes:GetChild("theme_2_text").text = "Owned" end
-        if signalParams[2] then themes:GetChild("theme_3_text").text = "Owned" end
-        if signalParams[3] then themes:GetChild("theme_4_text").text = "Owned" end
-        if signalParams[4] then themes:GetChild("theme_5_text").text = "Owned" end
-        if signalParams[5] then themes:GetChild("theme_6_text").text = "Owned" end
-        if signalParams[6] then themes:GetChild("theme_7_text").text = "Owned" end
-
-        themes:GetChild("theme_" .. globals.themeInt .. "_text").text = "<color=#5afc44>Current</color>"
-
-        if not globals.theme_booleans[globals.themeInt] then
-            ChangeTheme(globals.old_themeInt)
+        if not themes or not globals.theme_booleans then return end
+        for i = 1, 7 do
+            local label = themes:GetChild("theme_" .. i .. "_text")
+            if label then
+                if i == globals.themeInt and globals.theme_booleans[i] then
+                    label.text = "<color=#5afc44>Current</color>"
+                elseif globals.theme_booleans[i] then
+                    label.text = "Owned"
+                end
+            end
         end
+
+        if globals.theme_check then
+            if not globals.theme_booleans[globals.themeInt] then
+                ChangeTheme(globals.old_themeInt)
+            end
+            globals.theme_check = false
+        end
+
+        if globals.save_restored == false then
+            ChangeTheme(globals)
+        end
+        
     end)
+
+    
+
+end
+
+function OnStart()
+    ChangeTheme(globals.themeInt)
+    game.Tween(script.object, {}, 180):SetOnComplete(function()
+        script.object:GetChild("MAIN_MENU"):GetChild("main_exit"):SetVisible(true)
+    end):Play()
+    
 end

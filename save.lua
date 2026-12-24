@@ -29,6 +29,8 @@ function OnInit()
         globals.solved_11 = signalParams[1]
         globals.solved_9 = signalParams[2]
         globals.solved_7 = signalParams[3]
+        globals.themeInt = signalParams[4]
+        globals.old_themeInt = signalParams[4]
     end)
 
     local signal = game.ServerSignal("request_save")
